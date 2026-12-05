@@ -1,11 +1,12 @@
 import { Dimensions } from "react-native";
 
+
 const LARGURA_PROTOTIPO = 301;
 
-// largura do cell
+
 const { width, height } = Dimensions.get("window");
 const ladoMenor = Math.min(width, height);
-const larguraUtil = Math.min(ladoMenor, 430); // treco pra tablet não ficarem enormes
+const larguraUtil = Math.min(ladoMenor, 430); 
 
 export const escala = (tamanho: number) => (larguraUtil / LARGURA_PROTOTIPO) * tamanho;
 

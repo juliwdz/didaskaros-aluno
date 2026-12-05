@@ -8,13 +8,11 @@ import IconePerfil from "./assets/svg/perfil.svg";
 import IconeSino from "./assets/svg/sino.svg";
 import { escala } from "./tema";
 
-// ALTURA_ONDA: tamanho com que o SVG da onda é desenhado.
-// ALTURA_CABECALHO: parte visível (só a faixa azul). Se a onda ficar cortada
-// embaixo, aumente ALTURA_CABECALHO; se sobrar cinza, diminua.
+
 const ALTURA_ONDA = escala(240);
 const ALTURA_CABECALHO = escala(102);
 
-/** Cabeçalho azul com a onda, o logo, o perfil e o sino. Usado em várias telas. */
+/** onda, o logo, o perfil e sino */
 export default function Cabecalho() {
   const router = useRouter();
   const insets = useSafeAreaInsets();

@@ -1,16 +1,19 @@
+import { useRouter, type Href } from "expo-router";
 import { useState } from "react";
 import { Alert, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import BarraInferior from "../BarraInferior";
+import CabecalhoVoltar from "../CabecalhoVoltar";
+import { usePreferencias } from "../preferencias";
 import { cores, escala } from "../tema";
 
-/* ---------- Tipos e dados ---------- */
+/* ---------- Tipos ---------- */
 
 interface Item {
   id: string;
   titulo: string;
-  subtitulo?: string;
+  rota?: Href;
 }
 
 interface Secao {
@@ -18,33 +21,7 @@ interface Secao {
   itens: Item[];
 }
 
-const SECOES: Secao[] = [
-  {
-    titulo: "Minha conta",
-    itens: [
-      { id: "informacoes", titulo: "Informações Pessoais" },
-      { id: "seguranca", titulo: "Segurança" },
-    ],
-  },
-  {
-    titulo: "Definições",
-    itens: [
-      { id: "privacidade", titulo: "Configurações de Privacidade" },
-      { id: "notificacoes", titulo: "Configurações de Notificações" },
-      { id: "idioma", titulo: "Idioma", subtitulo: "Português (BR)" },
-    ],
-  },
-  {
-    titulo: "Suporte",
-    itens: [
-      { id: "ajuda", titulo: "Central de Ajuda" },
-      { id: "politicas", titulo: "Políticas da Didaskaros" },
-      { id: "sobre", titulo: "Sobre Nós" },
-    ],
-  },
-];
-
-/* ---------- Setinha ---------- */
+/* ---------- setinha de cada linha ---------- */
 
 function SetaDireita() {
   return (
@@ -64,12 +41,35 @@ function SetaDireita() {
 /* ---------- Tela ---------- */
 
 export default function Configuracoes() {
+  const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [sairComMouse, setSairComMouse] = useState(false); // "passar o mouse" 
+  const { idioma } = usePreferencias();
+  const [sairComMouse, setSairComMouse] = useState(false); // passar o mouse
 
-  function abrirItem(id: string) {
-    // TODO: abrir a subtela de cada item 
-  }
+  const secoes: Secao[] = [
+    {
+      titulo: "Minha conta",
+      itens: [
+        { id: "informacoes", titulo: "Informações Pessoais", rota: "/informacoes" },
+        { id: "seguranca", titulo: "Segurança", rota: "/seguranca" },
+      ],
+    },
+    {
+      titulo: "Definições",
+      itens: [
+        { id: "notificacoes", titulo: "Notificações", rota: "/config-notificacoes" },
+        { id: "idioma", titulo: "Idioma", rota: "/idioma" },
+      ],
+    },
+    {
+      titulo: "Suporte",
+      itens: [
+        { id: "ajuda", titulo: "Central de Ajuda", rota: "/ajuda" },
+        { id: "politicas", titulo: "Políticas da Didaskaros" }, // TODO: criar a tela
+        { id: "sobre", titulo: "Sobre Nós" }, // TODO: criar a tela
+      ],
+    },
+  ];
 
   function sair() {
     Alert.alert("Sair da conta", "Tem certeza de que deseja sair?", [
@@ -78,7 +78,7 @@ export default function Configuracoes() {
         text: "Sair",
         style: "destructive",
         onPress: () => {
-          // volta pra login
+          // TODO: limpar a sessão e voltar para a tela de login
         },
       },
     ]);
@@ -88,43 +88,48 @@ export default function Configuracoes() {
     <View style={estilos.tela}>
       <StatusBar barStyle="dark-content" translucent backgroundColor="transparent" />
 
+      <CabecalhoVoltar titulo="Configurações" aoVoltar={() => router.replace("/")} />
+
       <ScrollView
         style={estilos.rolagem}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
-          paddingTop: insets.top + escala(12),
+          paddingTop: escala(14),
           paddingBottom: escala(24),
           paddingLeft: insets.left,
           paddingRight: insets.right,
         }}
       >
         <View style={estilos.conteudo}>
-          {SECOES.map((secao, posicao) => (
+          {secoes.map((secao, posicao) => (
             <View key={secao.titulo} style={posicao > 0 && estilos.secaoEspaco}>
               <Text style={estilos.secaoTitulo}>{secao.titulo}</Text>
 
-              {secao.itens.map((item, indice) => (
-                <Pressable
-                  key={item.id}
-                  onPress={() => abrirItem(item.id)}
-                  style={({ pressed }) => [
-                    estilos.linha,
-                    !!item.subtitulo && estilos.linhaComSubtitulo,
-                    indice < secao.itens.length - 1 && estilos.linhaDivisor,
-                    pressed && estilos.linhaPressionada,
-                  ]}
-                >
-                  <View>
-                    <Text style={estilos.linhaTitulo}>{item.titulo}</Text>
-                    {!!item.subtitulo && <Text style={estilos.linhaSubtitulo}>{item.subtitulo}</Text>}
-                  </View>
-                  <SetaDireita />
-                </Pressable>
-              ))}
+              {secao.itens.map((item, indice) => {
+                const subtitulo = item.id === "idioma" ? idioma : undefined;
+                return (
+                  <Pressable
+                    key={item.id}
+                    onPress={() => item.rota && router.push(item.rota)}
+                    style={({ pressed }) => [
+                      estilos.linha,
+                      !!subtitulo && estilos.linhaComSubtitulo,
+                      indice < secao.itens.length - 1 && estilos.linhaDivisor,
+                      pressed && estilos.linhaPressionada,
+                    ]}
+                  >
+                    <View>
+                      <Text style={estilos.linhaTitulo}>{item.titulo}</Text>
+                      {!!subtitulo && <Text style={estilos.linhaSubtitulo}>{subtitulo}</Text>}
+                    </View>
+                    <SetaDireita />
+                  </Pressable>
+                );
+              })}
             </View>
           ))}
 
-          {/* Sair fica vermelho*/}
+          {/* Sair: fica bem vermelho ao tocar (ou ao passar o mouse) */}
           <Pressable
             onPress={sair}
             onHoverIn={() => setSairComMouse(true)}
